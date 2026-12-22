@@ -91,7 +91,7 @@ Yes. Leave **Show the Yamidoo chat widget** off so the plugin does not add a sec
 
 = Can I add data from other plugins? =
 
-Yes. Hook the `yamidoo_customer_sections` filter and return extra sections (a title and a list of items with a value, optional label, badge, tone, meta and url). Memberships, Freemius, a CRM — anything you can look up by email.
+Yes. Hook the `yamidoo_customer_sections` filter and return extra sections (a title and a list of items with a value, optional label, badge, tone, meta and url). Memberships, Freemius, a CRM — anything you can look up by email. That filter feeds the inbox only. For the AI, use `yamidoo_customer_account_sections`, which passes the customer's WordPress account: add only data linked to that account, never rows found by email alone.
 
 == Screenshots ==
 

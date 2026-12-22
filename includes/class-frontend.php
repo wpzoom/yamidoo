@@ -142,9 +142,8 @@ class Yamidoo_Frontend {
 				'username' => $user->user_login,
 			);
 			// Proof this identity came from WordPress, not the visitor's console —
-			// only then may the AI answer account questions for this email. Not
-			// while EDD still wants the email confirmed (see Yamidoo_Customer).
-			$signature = Yamidoo_Customer::pending_verification( $user->ID ) ? '' : yamidoo_identity_signature( $user->user_email );
+			// only then may the AI answer account questions for this email.
+			$signature = yamidoo_identity_signature( $user->user_email );
 			if ( '' !== $signature ) {
 				$data['signature'] = $signature;
 			}

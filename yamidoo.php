@@ -60,6 +60,12 @@ function yamidoo_identity_signature( $email ) {
 	if ( empty( $options['share_customer_data'] ) || '' === (string) $options['lookup_secret'] ) {
 		return '';
 	}
+	// Not for an account whose email EDD still wants confirmed: EDD has already
+	// attached a guest buyer's purchases to it (see Yamidoo_Customer).
+	$user = get_user_by( 'email', $email );
+	if ( $user && class_exists( 'Yamidoo_Customer' ) && Yamidoo_Customer::pending_verification( $user->ID ) ) {
+		return '';
+	}
 	// Domain-separated: the same secret signs Yamidoo's customer-data lookups
 	// over `<timestamp>.<email>`. Signing the bare email here overlapped with
 	// that — an account whose address was `<timestamp>.victim@example.com`

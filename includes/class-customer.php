@@ -118,6 +118,8 @@ class Yamidoo_Customer {
 
 	/**
 	 * HMAC over "ts.email" with the lookup secret; timestamp within 5 minutes.
+	 * An account-scoped request signs "scope:account.ts.email" instead, so the
+	 * scope can't be dropped from a captured request to get the full card.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
 	 * @return true|WP_Error
@@ -138,7 +140,8 @@ class Yamidoo_Customer {
 		if ( abs( time() - $ts ) > self::MAX_SKEW_S ) {
 			return new WP_Error( 'yamidoo_stale', 'Request timestamp out of range.', array( 'status' => 401 ) );
 		}
-		$expected = 'sha256=' . hash_hmac( 'sha256', $ts . '.' . $email, $secret );
+		$message  = ( isset( $body['scope'] ) && 'account' === $body['scope'] ? 'scope:account.' : '' ) . $ts . '.' . $email;
+		$expected = 'sha256=' . hash_hmac( 'sha256', $message, $secret );
 		if ( ! hash_equals( $expected, $sig ) ) {
 			return new WP_Error( 'yamidoo_bad_signature', 'Invalid signature.', array( 'status' => 401 ) );
 		}
@@ -190,19 +193,29 @@ class Yamidoo_Customer {
 			}
 		}
 
-		/**
-		 * Filter the customer card before it is sent to Yamidoo. Add sections for
-		 * other plugins (memberships, Freemius, a CRM…). Each section is
-		 * array( 'title' => …, 'items' => array( array( 'value' => …, 'label' => …, 'badge' => …, 'tone' => …, 'meta' => …, 'url' => … ) ) ).
-		 *
-		 * When $user is set, the AI is asking: add only data that belongs to that
-		 * WordPress account, not everything that carries the email.
-		 *
-		 * @param array        $sections Sections so far.
-		 * @param string       $email    The customer email being looked up.
-		 * @param WP_User|null $user     The account to stay within, or null for the inbox.
-		 */
-		$sections = apply_filters( 'yamidoo_customer_sections', $sections, $email, $user );
+		if ( $user ) {
+			/**
+			 * Filter the card the AI gets for a logged-in customer. Add only data
+			 * that belongs to this WordPress account (by user ID), never rows
+			 * found by email alone: anyone can register with someone else's
+			 * address. Same section format as yamidoo_customer_sections.
+			 *
+			 * @param array   $sections Sections so far.
+			 * @param WP_User $user     The customer's account.
+			 */
+			$sections = apply_filters( 'yamidoo_customer_account_sections', $sections, $user );
+		} else {
+			/**
+			 * Filter the customer card the Yamidoo inbox shows. Add sections for
+			 * other plugins (memberships, Freemius, a CRM…). Each section is
+			 * array( 'title' => …, 'items' => array( array( 'value' => …, 'label' => …, 'badge' => …, 'tone' => …, 'meta' => …, 'url' => … ) ) ).
+			 * Not used for the AI; see yamidoo_customer_account_sections.
+			 *
+			 * @param array  $sections Sections so far.
+			 * @param string $email    The customer email being looked up.
+			 */
+			$sections = apply_filters( 'yamidoo_customer_sections', $sections, $email );
+		}
 
 		$card = array( 'sections' => array_values( array_filter( $sections, array( $this, 'section_has_items' ) ) ) );
 		if ( $source ) {
