@@ -3,7 +3,7 @@
  * Plugin Name:       Yamidoo – AI Chatbot & Live Chat for Customer Support
  * Plugin URI:        https://yamidoo.ai/docs/getting-started/installation/
  * Description:       AI chat that answers visitors from your own site, hands off to your team when needed, and shows your store's orders and licenses next to every chat.
- * Version:           1.1.3
+ * Version:           1.1.4
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Yamidoo
@@ -19,7 +19,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Plugin constants.
-define( 'YAMIDOO_VERSION', '1.1.2' );
+define( 'YAMIDOO_VERSION', '1.1.4' );
 define( 'YAMIDOO_FILE', __FILE__ );
 define( 'YAMIDOO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'YAMIDOO_URL', plugin_dir_url( __FILE__ ) );

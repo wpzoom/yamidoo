@@ -4,7 +4,7 @@ Tags: ai chatbot, chatbot, live chat, customer support, woocommerce
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,6 +104,9 @@ Yes. Hook the `yamidoo_customer_sections` filter and return extra sections (a ti
 7. The plugin's settings screen in WordPress: connect in one click, show the widget, identify logged-in users.
 
 == Changelog ==
+
+= 1.1.4 =
+* Security fix: the AI only uses orders and purchases linked to the customer's own account
 
 = 1.1.3 =
 * Security fix
